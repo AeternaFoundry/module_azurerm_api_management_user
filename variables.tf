@@ -34,6 +34,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_users : (
+        can(regex("(^([a-zA-Z0-9-]{1,80})$)", v.user_id))
+      )
+    ])
+    error_message = "[from validate.ApiManagementUserName: must match (^([a-zA-Z0-9-]{1,80})$)]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
+        can(regex("^[0-9a-zA-Z-]{1,50}$", v.api_management_name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementServiceName: must match ^[0-9a-zA-Z-]{1,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -54,6 +70,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
   validation {
     condition = alltrue([
@@ -79,6 +103,22 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
+        v.confirmation == null || (contains(["invite", "signup"], v.confirmation))
+      )
+    ])
+    error_message = "must be one of: invite, signup"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
+        v.state == null || (contains(["active", "blocked", "pending"], v.state))
+      )
+    ])
+    error_message = "must be one of: active, blocked, pending"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
