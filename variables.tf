@@ -12,9 +12,14 @@ Optional:
     - confirmation
     - note
     - password
-    - password_key_vault_id (alternative to password - read from Key Vault instead)
-    - password_key_vault_secret_name (alternative to password - read from Key Vault instead)
+    - password_key_vault_id (with password_key_vault_secret_name, reads password from Key Vault instead)
+    - password_key_vault_secret_name (with password_key_vault_id, reads password from Key Vault instead)
     - state
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -30,6 +35,12 @@ EOT
     password_key_vault_id          = optional(string)
     password_key_vault_secret_name = optional(string)
     state                          = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
