@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_users : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_users : (
         can(regex("(^([a-zA-Z0-9-]{1,80})$)", v.user_id))
       )
     ])
@@ -120,7 +128,7 @@ EOT
         v.confirmation == null || (contains(["invite", "signup"], v.confirmation))
       )
     ])
-    error_message = "must be one of: invite, signup"
+    error_message = "must be one of: \"invite\", \"signup\""
   }
   validation {
     condition = alltrue([
@@ -128,7 +136,7 @@ EOT
         v.state == null || (contains(["active", "blocked", "pending"], v.state))
       )
     ])
-    error_message = "must be one of: active, blocked, pending"
+    error_message = "must be one of: \"active\", \"blocked\", \"pending\""
   }
   # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
