@@ -53,10 +53,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_users : (
-        can(regex("(^([a-zA-Z0-9-]{1,80})$)", v.user_id))
+        (!can(regex("^-|-$", v.user_id))) && (can(regex("(^([a-zA-Z0-9-]{1,80})$)", v.user_id)))
       )
     ])
-    error_message = "[from validate.ApiManagementUserName: must match (^([a-zA-Z0-9-]{1,80})$)]"
+    error_message = "all of: may not start or end with '-' character; may only contain alphanumeric characters and dashes up to 80 characters in length"
   }
   validation {
     condition = alltrue([
@@ -138,6 +138,5 @@ EOT
     ])
     error_message = "must be one of: \"active\", \"blocked\", \"pending\""
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
